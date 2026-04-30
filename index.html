@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Mini Grocery Shop Tycoon 🛒 - Kids Food Shop Game</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #f9e7b3 0%, #f5cfa7 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Comic Neue', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI Emoji', cursive, sans-serif;
+            padding: 20px;
+        }
+
+        /* game container */
+        .game-wrapper {
+            background: #fffaec;
+            border-radius: 80px 80px 60px 60px;
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.2), inset 0 2px 4px rgba(255, 255, 200, 0.8);
+            padding: 20px 30px 30px;
+            transition: all 0.2s;
+        }
+
+        /* top stats */
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background: #3b2a1f;
+            border-radius: 60px;
+            padding: 8px 20px;
+            margin-bottom: 20px;
+            color: #ffefbf;
+            gap: 15px;
+            box-shadow: inset 0 -2px 0 #1f140c, 0 5px 0 #2b1e12;
+        }
+
+        .stat {
+            background: #f5e2b0;
+            border-radius: 40px;
+            padding: 5px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: bold;
+            color: #4a2f1c;
+            font-size: 1.3rem;
+            box-shadow: inset 0 1px 3px #fff9cf, 0 3px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat span:first-child {
+            font-size: 1.6rem;
+        }
+
+        .money {
+            background: #ffd966;
+            color: #2c5a1e;
+        }
+
+        .timer-customer {
+            background: #ffb347;
+        }
+
+        /* customer zone */
+        .customer-area {
+            background: #fff0d4;
+            border-radius: 70px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: inset 0 0 0 4px white, 0 8px 14px rgba(0, 0, 0, 0.1);
+        }
+
+        .customer-card {
+            background: #ffe1a0;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 8px 25px 8px 15px;
+            flex: 2;
+            box-shadow: 6px 6px 0px #c29a6b;
+        }
+
+        .customer-avatar {
+            font-size: 3.5rem;
+            background: #f7bc6c;
+            border-radius: 100px;
+            padding: 8px;
+            line-height: 1;
+            box-shadow: inset 0 -4px 0 #b4622a;
+        }
+
+        .order-bubble {
+            background: white;
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .order-item {
+            background: #f6b83e;
+            border-radius: 40px;
+            padding: 5px 15px;
+            color: #382008;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timer-bar {
+            width: 120px;
+            height: 18px;
+            background: #d4b483;
+            border-radius: 30px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .timer-fill {
+            width: 100%;
+            height: 100%;
+            background: #4caf50;
+            transition: width 0.05s linear;
+        }
+
+        /* shop items grid */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+            margin: 20px 0;
+            background: #ffe7bc;
+            padding: 20px;
+            border-radius: 70px;
+        }
+
+        .item-card {
+            background: #feffd2;
+            border-radius: 40px;
+            text-align: center;
+            padding: 12px 5px;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s;
+            box-shadow: 0 8px 0 #b97f44;
+            font-weight: bold;
+            border: 2px solid #ffcd94;
+        }
+        .item-card:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #b97f44;
+        }
+        .item-emoji {
+            font-size: 2.3rem;
+        }
+        .item-name {
+            font-size: 0.9rem;
+            background: #ffedb5;
+            border-radius: 30px;
+            margin-top: 5px;
+        }
+
+        /* upgrades & restart */
+        .upgrade-panel {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+        .upgrade-btn {
+            background: #68c96f;
+            border: none;
+            font-family: inherit;
+            font-weight: bold;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #2c6e2f;
+            transition: 0.05s linear;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .upgrade-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #2c6e2f;
+        }
+        .upgrade-btn.disabled {
+            background: #b0b0b0;
+            box-shadow: 0 5px 0 #6e6e6e;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+        .restart {
+            background: #ff8c5a;
+            box-shadow: 0 5px 0 #b1451a;
+        }
+
+        .message-area {
+            text-align: center;
+            font-size: 1.2rem;
+            background: #a1d6e3;
+            border-radius: 40px;
+            padding: 8px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 700px) {
+            .shop-grid { grid-template-columns: repeat(3, 1fr); }
+            .stats-bar { flex-direction: column; align-items: stretch; }
+            .customer-card { flex-wrap: wrap; justify-content: center; }
+        }
+        button {
+            touch-action: manipulation;
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper" id="gameRoot">
+    <div class="stats-bar">
+        <div class="stat money">💰 <span id="moneyAmount">50</span> coins</div>
+        <div class="stat">⭐ <span id="scoreValue">0</span> pts</div>
+        <div class="stat timer-customer">⏱️ Failed: <span id="failCounter">0</span>/5</div>
+    </div>
+
+    <div class="customer-area" id="customerArea">
+        <!-- dynamic customer -->
+    </div>
+
+    <div class="shop-grid" id="shopGrid"></div>
+
+    <div class="upgrade-panel">
+        <button class="upgrade-btn" id="upgradeSpeedBtn">⚡ Speed Up orders (+10% time) 🧾 30💰</button>
+        <button class="upgrade-btn" id="unlockItemBtn">🆕 Unlock New Food Item 🍎 40💰</button>
+        <button class="upgrade-btn restart" id="restartBtn">🔄 Restart Game</button>
+    </div>
+    <div class="message-area" id="gameMsg">✨ Tap food items! Serve before timer runs out! ✨</div>
+</div>
+
+<script>
+    // ---------- GAME DATA ----------
+    // base items always available
+    const BASE_ITEMS = [
+        { id: "apple", name: "Apple", emoji: "🍎", cost: 0, basePrice: 8 },
+        { id: "bread", name: "Bread", emoji: "🍞", cost: 0, basePrice: 12 },
+        { id: "milk", name: "Milk", emoji: "🥛", cost: 0, basePrice: 15 }
+    ];
+
+    // unlockable items (start locked)
+    const UNLOCKABLE_ITEMS = [
+        { id: "icecream", name: "Ice Cream", emoji: "🍦", cost: 40, basePrice: 20 },
+        { id: "pizza", name: "Pizza Slice", emoji: "🍕", cost: 50, basePrice: 28 },
+        { id: "candy", name: "Candy", emoji: "🍬", cost: 35, basePrice: 10 }
+    ];
+
+    let availableItems = [...BASE_ITEMS]; // copy
+    let unlockedIds = new Set(BASE_ITEMS.map(i => i.id));
+
+    let money = 50;
+    let score = 0;
+    let failCount = 0;
+    let gameActive = true;
+
+    // current customer data
+    let currentCustomer = null;
+    let customerTimerInterval = null;
+    let remainingTime = 0;
+    let baseTimeLimit = 12; // seconds
+    let comboStreak = 0;    // consecutive successes without mistake/wrong serve
+
+    // difficulty & speed scaling - customers get faster with served count
+    let totalServedCount = 0;
+    let speedUpgradeLevel = 0; // each upgrade adds +1 second to base time (max +4)
+
+    // sound context - web audio API for simple tones and bg music (looping)
+    let audioCtx = null;
+    let bgmSource = null;
+    let bgmGain = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+        if (audioCtx) return;
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        bgmGain = audioCtx.createGain();
+        bgmGain.gain.value = 0.3;
+        bgmGain.connect(audioCtx.destination);
+        playBackgroundMusic();
+    }
+
+    function playBackgroundMusic() {
+        if (!audioCtx) return;
+        if (bgmSource) {
+            try { bgmSource.stop(); } catch(e) {}
+        }
+        // simple cheerful melody using oscillators (looping via schedule)
+        // For simplicity, a short looping beep melody: just a fun upbeat sequence using setInterval? better: pure tone loop with simple chord pattern
+        // Kids love simple arpeggio; we make a repeating pattern using oscillator + gain envelope
+        // or we  use Web Audio's periodic wave? Simpler: create a loop that plays every 3 seconds a short jingle.
+        // Instead of complex: a short repeating upbeat pattern with 5 notes.
+        let startTime = audioCtx.currentTime;
+        let step = 0;
+        function scheduleNote() {
+            if (!gameActive || !soundEnabled || !audioCtx) return;
+            let now = audioCtx.currentTime;
+            const melody = [523.25, 587.33, 659.25, 523.25, 587.33, 784.00]; // C D E C D G
+            const durations = [0.3, 0.3, 0.3, 0.3, 0.3, 0.6];
+            let idx = step % melody.length;
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(bgmGain);
+            osc.frequency.value = melody[idx];
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + durations[idx]);
+            osc.start(now);
+            osc.stop(now + durations[idx]);
+            step++;
+        }
+        bgmSource = setInterval(() => { if (gameActive && audioCtx) scheduleNote(); }, 2200);
+    }
+
+    function stopBackgroundMusic() {
+        if (bgmSource) clearInterval(bgmSource);
+        bgmSource = null;
+    }
+
+    // Sound effects
+    function playSFX(type) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        let osc = audioCtx.createOscillator();
+        let gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        gain.gain.value = 0.2;
+        if (type === 'success') {
+            osc.frequency.value = 880;
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+            osc.start(now);
+            osc.stop(now + 0.3);
+        } else if (type === 'wrong') {
+            osc.frequency.value = 220;
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+            osc.start(now);
+            osc.stop(now + 0.35);
+        } else if (type === 'gameover') {
+            let o2 = audioCtx.createOscillator();
+            let g2 = audioCtx.createGain();
+            o2.connect(g2); g2.connect(audioCtx.destination);
+            o2.frequency.value = 150;
+            g2.gain.value = 0.25;
+            g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+            o2.start(now); o2.stop(now+0.8);
+        } else if (type === 'coin') {
+            let osc2 = audioCtx.createOscillator();
+            let gn = audioCtx.createGain();
+            osc2.connect(gn); gn.connect(audioCtx.destination);
+            osc2.frequency.value = 1200;
+            gn.gain.value = 0.15;
+            gn.gain.exponentialRampToValueAtTime(0.0001, now+0.15);
+            osc2.start(now); osc2.stop(now+0.15);
+        }
+    }
+
+    // Helper: refresh UI
+    function updateUI() {
+        document.getElementById('moneyAmount').innerText = Math.floor(money);
+        document.getElementById('scoreValue').innerText = score;
+        document.getElementById('failCounter').innerText = failCount;
+        const speedBtn = document.getElementById('upgradeSpeedBtn');
+        speedBtn.innerText = `⚡ Faster Service (+1 sec) 🧾 30💰 (lvl ${speedUpgradeLevel}/4)`;
+        if (money < 30 || speedUpgradeLevel >= 4) speedBtn.classList.add('disabled');
+        else speedBtn.classList.remove('disabled');
+
+        const unlockBtn = document.getElementById('unlockItemBtn');
+        let nextLocked = UNLOCKABLE_ITEMS.find(it => !unlockedIds.has(it.id));
+        if (nextLocked && money >= nextLocked.cost) {
+            unlockBtn.classList.remove('disabled');
+            unlockBtn.innerText = `🆕 Unlock ${nextLocked.name} ${nextLocked.emoji}  ${nextLocked.cost}💰`;
+        } else if (nextLocked) {
+            unlockBtn.classList.add('disabled');
+            unlockBtn.innerText = `🔒 Unlock ${nextLocked.name}  ${nextLocked.cost}💰 (need coins)`;
+        } else {
+            unlockBtn.classList.add('disabled');
+            unlockBtn.innerText = `✨ All items unlocked! ✨`;
+        }
+        renderShop();
+    }
+
+    function renderShop() {
+        const container = document.getElementById('shopGrid');
+        container.innerHTML = '';
+        availableItems.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.setAttribute('data-id', item.id);
+            card.innerHTML = `<div class="item-emoji">${item.emoji}</div><div class="item-name">${item.name}</div>`;
+            card.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!gameActive || !currentCustomer) {
+                    playSFX('wrong');
+                    document.getElementById('gameMsg').innerText = '❌ No customer right now! Wait for next!';
+                    return;
+                }
+                attemptServe(item.id);
+            });
+            container.appendChild(card);
+        });
+    }
+
+    function attemptServe(itemId) {
+        if (!gameActive || !currentCustomer) return;
+        const needed = currentCustomer.orderItems;
+        if (needed.includes(itemId)) {
+            // correct serve
+            let timeBonus = Math.max(0, Math.floor(remainingTime * 2));
+            let baseReward = currentCustomer.reward;
+            let comboBonus = (comboStreak > 0) ? 10 + comboStreak * 2 : 5;
+            let totalEarn = baseReward + Math.floor(timeBonus * 0.5) + comboBonus;
+            money += totalEarn;
+            score += 10 + (comboStreak * 2);
+            comboStreak++;
+            playSFX('success');
+            playSFX('coin');
+            document.getElementById('gameMsg').innerHTML = `🎉 Yes! +${totalEarn}💰, combo x${comboStreak}! 🎉`;
+            totalServedCount++;
+            clearCustomerTimer();
+            spawnNewCustomer();
+        } else {
+            // wrong item!
+            playSFX('wrong');
+            comboStreak = 0;
+            document.getElementById('gameMsg').innerHTML = `😭 Wrong item! ${currentCustomer.customerName} is sad. Combo reset!`;
+            // penalty lose 5 coins but not negative
+            money = Math.max(0, money - 5);
+            updateUI();
+            // also re-show same customer? but timer continues. We don't despawn, but keep same order.
+            // just shake visual effect?
+            const bubble = document.querySelector('.order-bubble');
+            if(bubble) bubble.style.transform = 'translateX(4px)';
+            setTimeout(()=>{if(bubble) bubble.style.transform='';},150);
+        }
+        updateUI();
+        if (money < 0) money = 0;
+        checkGameFail();
+    }
+
+    function customerTimeoutFail() {
+        if (!gameActive) return;
+        if (currentCustomer) {
+            playSFX('wrong');
+            failCount++;
+            comboStreak = 0;
+            document.getElementById('gameMsg').innerHTML = `😿 ${currentCustomer.customerName} left unhappy! Failed: ${failCount}/5`;
+            updateUI();
+            clearCustomerTimer();
+            if (failCount >= 5) {
+                gameOver();
+                return;
+            }
+            spawnNewCustomer();
+        }
+    }
+
+    function gameOver() {
+        if (!gameActive) return;
+        gameActive = false;
+        clearCustomerTimer();
+        playSFX('gameover');
+        document.getElementById('gameMsg').innerHTML = `💀 GAME OVER 💀 You failed 5 customers! Click RESTART to play again! 💀`;
+        const container = document.getElementById('shopGrid');
+        container.style.pointerEvents = 'none';
+        if (currentCustomer) {
+            document.getElementById('customerArea').innerHTML = `<div class="customer-card" style="background:#e0b27a;">😵 No more customers... Game Over</div>`;
+        }
+        stopBackgroundMusic();
+    }
+
+    function clearCustomerTimer() {
+        if (customerTimerInterval) {
+            clearInterval(customerTimerInterval);
+            customerTimerInterval = null;
+        }
+    }
+
+    function spawnNewCustomer() {
+        if (!gameActive) return;
+        if (failCount >= 5) {
+            gameOver();
+            return;
+        }
+        // Determine type based on total served count difficulty
+        let customerType = 'normal';
+        let timeMod = 1.0;
+        let rewardMod = 1.0;
+        let randomNum = Math.random();
+        if (totalServedCount > 8 && randomNum < 0.25) customerType = 'vip';
+        else if (totalServedCount > 3 && randomNum < 0.4) customerType = 'kid';
+        else customerType = 'adult';
+
+        let customerName = "";
+        let avatar = "";
+        let orderCount = 1;
+        if (customerType === 'kid') {
+            customerName = "🧒 Little Jamie";
+            avatar = "🧸";
+            orderCount = 1;
+            rewardMod = 0.9;
+            timeMod = 0.85;
+        } else if (customerType === 'vip') {
+            customerName = "⭐ VIP Ms. Sparkle";
+            avatar = "👑";
+            orderCount = 2;
+            rewardMod = 2.2;
+            timeMod = 0.75;
+        } else {
+            customerName = "👩 Mr. Brown";
+            avatar = "🧑‍🌾";
+            orderCount = 1;
+            rewardMod = 1.2;
+            timeMod = 1.0;
+        }
+        // random pick items from available
+        let orderedIds = [];
+        let possibleIds = availableItems.map(i => i.id);
+        for (let i=0; i<orderCount; i++) {
+            let pick = possibleIds[Math.floor(Math.random() * possibleIds.length)];
+            orderedIds.push(pick);
+        }
+        let rewardBase = 15;
+        orderedIds.forEach(id => {
+            let it = availableItems.find(i=>i.id===id);
+            if(it) rewardBase += it.basePrice;
+        });
+        let totalReward = Math.floor(rewardBase * rewardMod);
+
+        let timeLimit = Math.max(5, Math.floor((baseTimeLimit + speedUpgradeLevel) * timeMod));
+        // difficulty increase over total served (faster)
+        let extraDifficulty = Math.min(4, Math.floor(totalServedCount / 5));
+        timeLimit = Math.max(3, timeLimit - extraDifficulty);
+        
+        remainingTime = timeLimit;
+        currentCustomer = {
+            customerName,
+            avatar,
+            orderItems: orderedIds,
+            reward: totalReward,
+            timeLimit: timeLimit,
+            type: customerType
+        };
+        renderCustomerUI();
+        startTimerForCurrent();
+        updateUI();
+    }
+
+    function renderCustomerUI() {
+        if (!currentCustomer) return;
+        const orderHtml = currentCustomer.orderItems.map(oid => {
+            let it = availableItems.find(i=> i.id === oid);
+            return `<span class="order-item">${it?.emoji || '🍽️'} ${it?.name || '?'}</span>`;
+        }).join('');
+        const html = `
+            <div class="customer-card">
+                <div class="customer-avatar">${currentCustomer.avatar}</div>
+                <div>
+                    <div style="font-weight:bold;">${currentCustomer.customerName}</div>
+                    <div class="order-bubble">📋 Order: ${orderHtml}</div>
+                    <div class="timer-bar"><div class="timer-fill" id="customerTimerFill" style="width: 100%;"></div></div>
+                    <div>⏱️ <span id="timeLeftDisplay">${remainingTime.toFixed(1)}</span>s</div>
+                </div>
+            </div>
+        `;
+        document.getElementById('customerArea').innerHTML = html;
+    }
+
+    function startTimerForCurrent() {
+        if (customerTimerInterval) clearInterval(customerTimerInterval);
+        const startTime = Date.now();
+        const totalTime = currentCustomer.timeLimit;
+        let timeLeft = totalTime;
+        const updateTimer = () => {
+            if (!gameActive || !currentCustomer) {
+                if(customerTimerInterval) clearInterval(customerTimerInterval);
+                return;
+            }
+            const elapsed = (Date.now() - startTime) / 1000;
+            let newLeft = Math.max(0, totalTime - elapsed);
+            remainingTime = newLeft;
+            const fillPercent = (newLeft / totalTime) * 100;
+            const fillEl = document.getElementById('customerTimerFill');
+            if (fillEl) fillEl.style.width = `${Math.max(0, fillPercent)}%`;
+            const timeSpan = document.getElementById('timeLeftDisplay');
+            if (timeSpan) timeSpan.innerText = newLeft.toFixed(1);
+            if (newLeft <= 0.01) {
+                clearInterval(customerTimerInterval);
+                customerTimerInterval = null;
+                if (gameActive && currentCustomer) customerTimeoutFail();
+            }
+        };
+        updateTimer();
+        customerTimerInterval = setInterval(updateTimer, 80);
+    }
+
+    function checkGameFail() {
+        if (failCount >= 5 && gameActive) gameOver();
+        updateUI();
+    }
+
+    function upgradeSpeed() {
+        if (!gameActive) return;
+        if (money >= 30 && speedUpgradeLevel < 4) {
+            money -= 30;
+            speedUpgradeLevel++;
+            playSFX('coin');
+            document.getElementById('gameMsg').innerHTML = `⚡ Service speed improved! +1 second base time!`;
+            updateUI();
+        } else {
+            document.getElementById('gameMsg').innerHTML = `Not enough coins or max level!`;
+        }
+    }
+
+    function unlockNextItem() {
+        if (!gameActive) return;
+        let next = UNLOCKABLE_ITEMS.find(it => !unlockedIds.has(it.id));
+        if (next && money >= next.cost) {
+            money -= next.cost;
+            unlockedIds.add(next.id);
+            availableItems.push(next);
+            playSFX('success');
+            document.getElementById('gameMsg').innerHTML = `🎁 New item unlocked: ${next.name} ${next.emoji}! 🎁`;
+            updateUI();
+        } else if (!next) {
+            document.getElementById('gameMsg').innerHTML = `✨ You already have everything! ✨`;
+        } else {
+            document.getElementById('gameMsg').innerHTML = `💰 Need ${next?.cost || 0} coins to unlock!`;
+        }
+    }
+
+    function restartGame() {
+        stopBackgroundMusic();
+        if (customerTimerInterval) clearInterval(customerTimerInterval);
+        gameActive = true;
+        money = 50;
+        score = 0;
+        failCount = 0;
+        comboStreak = 0;
+        totalServedCount = 0;
+        speedUpgradeLevel = 0;
+        availableItems = [...BASE_ITEMS];
+        unlockedIds = new Set(BASE_ITEMS.map(i=>i.id));
+        baseTimeLimit = 12;
+        currentCustomer = null;
+        document.getElementById('shopGrid').style.pointerEvents = 'auto';
+        updateUI();
+        initAudio();
+        spawnNewCustomer();
+        document.getElementById('gameMsg').innerHTML = `✨ Game restarted! Serve fast! ✨`;
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function attachEvents() {
+        document.getElementById('upgradeSpeedBtn').addEventListener('click', () => upgradeSpeed());
+        document.getElementById('unlockItemBtn').addEventListener('click', () => unlockNextItem());
+        document.getElementById('restartBtn').addEventListener('click', () => restartGame());
+        // allow tap any sound activation
+        window.addEventListener('touchstart', () => { if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); });
+        window.addEventListener('click', () => { if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); });
+    }
+
+    function startGame() {
+        attachEvents();
+        initAudio();
+        restartGame(); // fresh start
+    }
+
+    startGame();
+</script>
+</body>
+</html>
